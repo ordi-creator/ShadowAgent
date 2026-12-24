@@ -1,0 +1,22 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.7.2
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p ~/.local/share/godot ~/.config/godot game
+          cp -r /root/.local/share/godot/export_templates ~/.local/share/godot/
+          cp /root/.config/godot/editor_settings-*.tres ~/.config/godot/
+          unzip -o ShadowAgent3D.zip -d game
+          cd game && mkdir build
+          godot --headless --import
+          godot --headless --export-debug "Android" build/game.apk
+          test -f build/game.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShadowAgent3D-apk
+          path: game/build/game.apk
